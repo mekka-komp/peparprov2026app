@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin – Medali Peparprov V Banten 2026</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Admin Perolehan Medali</h1>
+    <div class="sub" id="updated">Memuat data…</div>
+  </header>
+
+  <section class="panel">
+    <h2>Input perolehan medali</h2>
+    <div class="form">
+      <div><label for="fk">Kontingen</label><select id="fk"></select></div>
+      <div><label for="fm">Medali</label><select id="fm"><option value="g">Emas</option><option value="s">Perak</option><option value="b">Perunggu</option></select></div>
+      <div><label for="fc">Cabang olahraga</label><select id="fc"></select></div>
+      <div><label for="fn">Nomor pertandingan</label><input id="fn" placeholder="mis. Putra 100 m"></div>
+      <div class="full"><label for="fa">Nama atlet</label><input id="fa" placeholder="Nama atlet"></div>
+      <div class="full"><button class="primary" id="addBtn">Tambah medali</button></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Simpan ke GitHub</h2>
+    <div id="dirty" class="msg">Belum ada perubahan.</div>
+    <p style="margin:8px 0"><button class="primary" id="dlBtn">Unduh medali.json</button></p>
+    <ol class="steps">
+      <li>Klik <b>Unduh medali.json</b> setelah selesai input.</li>
+      <li>Buka repository GitHub, klik file <b>medali.json</b>, lalu <b>Edit</b> (ikon pensil) dan tempel isinya, atau pakai <b>Add file → Upload files</b> untuk menimpa file lama.</li>
+      <li>Klik <b>Commit changes</b>. Halaman pengunjung ikut berubah setelah GitHub Pages selesai memproses (biasanya 1–2 menit).</li>
+    </ol>
+  </section>
+
+  <section class="card scroll" aria-label="Klasemen medali">
+    <table>
+      <thead><tr><th>#</th><th>Kontingen</th><th><span class="dot" style="background:var(--gold)"></span>Emas</th><th><span class="dot" style="background:var(--silver)"></span>Perak</th><th><span class="dot" style="background:var(--bronze)"></span>Perunggu</th><th>Total</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Riwayat perolehan</h2>
+    <ul id="log"></ul>
+  </section>
+</div>
+<script src="common.js"></script>
+<script>
+let state={log:[],updated:null},changed=false;
+KONTINGEN.forEach(k=>{const o=document.createElement("option");o.value=o.textContent=k;$("fk").append(o)});
+CABANG.forEach(([c])=>{const o=document.createElement("option");o.value=o.textContent=c;$("fc").append(o)});
+
+function draw(){
+  renderAll(state,remove);
+  $("dirty").textContent=changed?"Ada perubahan yang belum disimpan ke GitHub. Unduh dan unggah medali.json.":"Belum ada perubahan.";
+  try{if(changed)localStorage.setItem("peparprov-draft",JSON.stringify(state))}catch(e){}
+}
+function add(){
+  state.log.push({id:Date.now().toString(36),t:Date.now(),k:$("fk").value,m:$("fm").value,c:$("fc").value,n:$("fn").value.trim().slice(0,80),a:$("fa").value.trim().slice(0,80)});
+  state.updated=Date.now();changed=true;
+  $("fn").value="";$("fa").value="";draw();
+}
+function remove(id){
+  if(!confirm("Hapus entri ini? Perolehan medali akan dikoreksi."))return;
+  state.log=state.log.filter(e=>e.id!==id);state.updated=Date.now();changed=true;draw();
+}
+function download(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="medali.json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$("addBtn").onclick=add;
+$("dlBtn").onclick=download;
+addEventListener("beforeunload",e=>{if(changed){e.preventDefault();e.returnValue=""}});
+
+(async()=>{
+  try{state=await loadData()}catch(e){$("updated").textContent="medali.json belum bisa dimuat (buka lewat GitHub Pages atau server lokal)."}
+  try{
+    const d=JSON.parse(localStorage.getItem("peparprov-draft")||"null");
+    if(d&&d.log&&(d.updated||0)>(state.updated||0)&&confirm("Ada draf yang belum diunggah. Lanjutkan draf itu?")){state=d;changed=true}
+  }catch(e){}
+  draw();
+})();
+</script>
+</body>
+</html>

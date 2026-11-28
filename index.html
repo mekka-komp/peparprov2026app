@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perolehan Medali Peparprov V Banten 2026</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Perolehan Medali Peparprov V Banten 2026</h1>
+    <div class="sub" id="updated">Memuat data…</div>
+  </header>
+
+  <section class="card scroll" aria-label="Klasemen medali">
+    <table>
+      <thead><tr><th>#</th><th>Kontingen</th><th><span class="dot" style="background:var(--gold)"></span>Emas</th><th><span class="dot" style="background:var(--silver)"></span>Perak</th><th><span class="dot" style="background:var(--bronze)"></span>Perunggu</th><th>Total</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Riwayat perolehan terbaru</h2>
+    <ul id="log"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Cabang olahraga &amp; venue</h2>
+    <ul id="venues"></ul>
+  </section>
+</div>
+<script src="common.js"></script>
+<script>
+renderVenues();
+async function refresh(){
+  try{renderAll(await loadData())}
+  catch(e){$("updated").textContent="Data belum bisa dimuat. Coba muat ulang halaman."}
+}
+refresh();
+setInterval(refresh,60000);
+</script>
+</body>
+</html>
